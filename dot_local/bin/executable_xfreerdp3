@@ -67,6 +67,25 @@ mkdir -p "$(dirname "$LOG_FILE")"
 exec > >(tee -a "$LOG_FILE") 2>&1
 echo "=== $(date '+%F %T') xfreerdp3 wrapper started"
 
+# The launcher passes its options over stdin to keep the password out of the
+# process list, and FreeRDP allows nothing else next to /args-from:stdin. Read
+# them here so the options can be inspected and extended, then pass them on the
+# same way.
+args_from_stdin=false
+if [[ $# -eq 1 && $1 == /args-from:stdin ]]; then
+  args_from_stdin=true
+  mapfile -t stdin_args
+  set -- "${stdin_args[@]}"
+fi
+
+# Runs FreeRDP in place of the current (sub)shell, so its PID stays the job's.
+run_freerdp() {
+  if $args_from_stdin; then
+    exec stdbuf -oL -eL /usr/bin/xfreerdp3 /args-from:stdin < <(printf '%s\n' "$@")
+  fi
+  exec stdbuf -oL -eL /usr/bin/xfreerdp3 "$@"
+}
+
 wait_for_rdp "$@" || exit 1
 echo "=== $(date '+%T') RDP ready, starting FreeRDP"
 
@@ -93,10 +112,10 @@ filter() {
 }
 
 fifo=$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/xfreerdp3.XXXXXX")
-mkfifo -m 0600 "$fifo" || exec /usr/bin/xfreerdp3 "$@"
+mkfifo -m 0600 "$fifo" || run_freerdp "$@"
 
 # Line-buffer output so the channel-open line arrives as it happens.
-stdbuf -oL -eL /usr/bin/xfreerdp3 "$@" /log-filters:com.freerdp.client.x11disp:DEBUG >"$fifo" 2>&1 &
+run_freerdp "$@" /log-filters:com.freerdp.client.x11disp:DEBUG >"$fifo" 2>&1 &
 pid=$!
 filter "$pid" <"$fifo"
 rm -f "$fifo"
