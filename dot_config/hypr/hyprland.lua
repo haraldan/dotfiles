@@ -49,5 +49,8 @@ o.window("^(org.kde.gwenview)$", { tag = "+floating-window" })
 o.window("^(org.kde.gwenview)$", { tag = "-default-opacity" })
 o.window("^(org.kde.gwenview)$", { opacity = "1 1" })
 
+-- Don't let AnyDesk grab Super & co; keep Hyprland bindings working while it's focused.
+o.window("^(anydesk)$", { no_shortcuts_inhibit = true })
+
 -- Added by hyprmoncfg: its generated monitor rules load last, so nothing before this can override the applied layout.
 do local path = os.getenv("HOME") .. "/.config/hypr/hyprmoncfg-monitors.lua"; local file = io.open(path, "r"); if file then file:close(); dofile(path) end end
