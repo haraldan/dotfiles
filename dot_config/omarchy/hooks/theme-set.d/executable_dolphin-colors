@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# Omarchy themes Qt apps only through the gtk3 platform theme, which gives plain
-# Adwaita light/dark. Dolphin reads a KDE color scheme through
-# KColorSchemeManager, which ignores GTK colors and, with no scheme chosen, falls
-# back to BreezeLight or BreezeDark following the system light/dark preference
-# (NightMan can flip it independently of the theme). Schemes in ~/.local/share
-# override the built-in ones by file name, so write both from the theme's
+# Omarchy themes Qt apps through qtengine with the theme's qtengine.colors,
+# which is only in the theme's own mode. NightMan can flip the light/dark
+# preference independently of the theme; qt-color-scheme then points qtengine
+# at the scheme for the other mode written here. Write both from the theme's
 # colors.toml: the theme's own colors for its mode, neutral Adwaita-like ones for
-# the other, and the theme's accent as highlight in both.
+# the other, and the theme's accent as highlight in both. They also keep the
+# names of KDE's Breeze schemes, which they override from ~/.local/share, for
+# apps that pick a Breeze scheme themselves.
 
 colors_toml=$HOME/.local/state/omarchy/current/theme/colors.toml
 scheme_dir=$HOME/.local/share/color-schemes

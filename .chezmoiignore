@@ -19,6 +19,7 @@ windows_install_software.ps1
 .local/bin/ddcutil
 .local/bin/herdr-open-tab
 .local/bin/mpv-open
+.local/bin/qt-color-scheme
 .local/bin/xfreerdp3
 .local/lib/omarchy-overrides
 .local/share

@@ -9,6 +9,9 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- Or disable only bindings for Omarchy's preinstalled apps/web apps while
 -- keeping core window-manager bindings:
 -- omarchy_preinstalled_bindings = false
+--
+-- Disable Omarchy's default touchpad gestures. Add your own in hypr/input.lua.
+-- omarchy_default_gestures = false
 
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
@@ -44,7 +47,7 @@ require("default.hypr.toggles")
 -- answers on Omarchy 4.0 yet (see omacom/omarchy#13359). Remove once that lands.
 o.window("(?i).*jellyfin.*", { idle_inhibit = "focus" })
 
--- Gwenview pops up floating with no transparency, same as Omarchy does for imv.
+-- Gwenview pops up floating with no transparency, same as Omarchy does for its own viewer (Omaview).
 o.window("^(org.kde.gwenview)$", { tag = "+floating-window" })
 o.window("^(org.kde.gwenview)$", { tag = "-default-opacity" })
 o.window("^(org.kde.gwenview)$", { opacity = "1 1" })

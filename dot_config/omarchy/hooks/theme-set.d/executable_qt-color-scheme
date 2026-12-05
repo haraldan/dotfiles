@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# A theme switch resets the light/dark preference to the theme's mode, but when
+# it was already that, nothing changes for qt-color-scheme.service to notice,
+# while qtengine may still point at the other mode's neutral scheme. Re-apply
+# after dolphin-colors (hooks run in name order) has rewritten the schemes.
+
+command -v qt-color-scheme >/dev/null || exit 0
+qt-color-scheme apply

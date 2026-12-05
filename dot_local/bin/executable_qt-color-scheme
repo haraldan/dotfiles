@@ -1,0 +1,71 @@
+#!/bin/bash
+# Make Qt apps follow the light/dark preference (what NightMan flips), not only
+# the Omarchy theme.
+#
+# Omarchy themes Qt apps through qtengine, which has a single colorScheme:
+# the current theme's qtengine.colors, in the theme's own mode. When the
+# preference (org.gnome.desktop.interface color-scheme) matches that mode,
+# qtengine keeps Omarchy's scheme; when it doesn't, it gets the neutral scheme
+# for the other mode that the dolphin-colors theme-set hook writes to
+# ~/.local/share/color-schemes. qtengine watches its config, so running Qt apps
+# switch without a restart.
+#
+#   qt-color-scheme apply   set qtengine's scheme once (theme-set hook)
+#   qt-color-scheme watch   apply, then again on every preference change
+#                           (qt-color-scheme.service)
+
+set -uo pipefail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json"
+theme_colors="$HOME/.local/state/omarchy/current/theme/colors.toml"
+# Spelled as Omarchy's seeded config spells it, so the matching case leaves the
+# file exactly as Omarchy wrote it.
+theme_scheme="~/.local/state/omarchy/current/theme/qtengine.colors"
+
+apply() {
+  [[ -f $config ]] || return 0
+
+  local mode preference scheme other
+  mode=$(omarchy-theme-color --file "$theme_colors" mode 2>/dev/null) || mode=dark
+  preference=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null) || return 0
+
+  # GNOME's "default" means no dark preference, which apps draw as light.
+  if [[ $preference == "'prefer-dark'" ]]; then preference=dark; else preference=light; fi
+
+  scheme=$theme_scheme
+  if [[ $preference != "$mode" ]]; then
+    if [[ $preference == dark ]]; then other=BreezeDark; else other=BreezeLight; fi
+    # Until the hook has written it, keep the theme's own scheme.
+    [[ -f $HOME/.local/share/color-schemes/$other.colors ]] && scheme="~/.local/share/color-schemes/$other.colors"
+  fi
+
+  [[ $(jq -r '.theme.colorScheme // empty' "$config") == "$scheme" ]] && return 0
+
+  # Written like omarchy-theme-set-qt does: through a symlink, replaced whole.
+  local target tmp
+  target=$(realpath "$config")
+  tmp="$target.qt-color-scheme-tmp"
+  if jq --arg scheme "$scheme" '.theme.colorScheme = $scheme' "$target" >"$tmp"; then
+    mv "$tmp" "$target"
+  else
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
+case "${1:-}" in
+apply)
+  apply
+  ;;
+watch)
+  apply
+  # One line per change; the line itself doesn't matter, apply reads it fresh.
+  gsettings monitor org.gnome.desktop.interface color-scheme | while read -r _; do
+    apply
+  done
+  ;;
+*)
+  echo "Usage: qt-color-scheme apply|watch" >&2
+  exit 2
+  ;;
+esac

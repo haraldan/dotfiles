@@ -54,12 +54,19 @@ function systemItems(defaultRows, userRows) {
     }
   }
 
+  // An `alt:` entry only stands in for its row while Alt is held (Reboot ->
+  // Reboot to BIOS), so the menu keeps it out of the list; do the same.
+  var altIds = {}
+  for (var a = 0; a < order.length; a++) {
+    if (merged[order[a]].alt) altIds[String(merged[order[a]].alt)] = true
+  }
+
   var header = merged[MENU_ID] || {}
   var items = []
   for (var j = 0; j < order.length; j++) {
     var key = order[j]
     var e = merged[key]
-    if (parentOf(key, e) !== MENU_ID || !e.action) continue
+    if (parentOf(key, e) !== MENU_ID || !e.action || altIds[key]) continue
     items.push({
       id: key,
       icon: String(e.icon || ""),

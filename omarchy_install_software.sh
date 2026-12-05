@@ -14,19 +14,14 @@ sudo pacman -Syu
 # Install packages (Omarchy already ships tmux, ripgrep, fd, fzf, lazygit, neovim,
 # tree-sitter-cli, unzip, clang, mise and most yazi dependencies)
 omarchy-pkg-add chezmoi keychain openssh sshpass base-devel rustup
-# Lets PipeWire run its audio threads with realtime priority (avoids dropouts)
-omarchy-pkg-add rtkit
 
-# Remove unused apps (Omarchy's Dropbox installer pulls in nautilus-dropbox, which needs nautilus)
-omarchy-pkg-drop starship webp-pixbuf-loader evince xournalpp imv obs-studio nautilus nautilus-python nautilus-dropbox sushi papers libreoffice-fresh
+# Remove unused apps
+omarchy-pkg-drop starship webp-pixbuf-loader xournalpp obs-studio papers libreoffice-fresh
 # Remove unused web apps
 omarchy-webapp-remove HEY
 omarchy-webapp-remove X
 omarchy-webapp-remove "Google Photos"
 omarchy-webapp-remove Basecamp
-# Omarchy's copy of the imv launcher isn't owned by the package, so it outlives imv
-rm -f ~/.local/share/applications/imv.desktop
-update-desktop-database ~/.local/share/applications
 
 # Install yazi
 omarchy-pkg-add yazi
@@ -41,6 +36,9 @@ omarchy-pkg-add ttf-cascadia-mono-nerd
 
 # Desktop apps (chezmoi's EasyEffects drop-in delays its autostart until the tray is up)
 omarchy-pkg-add dolphin dolphin-plugins okular gwenview easyeffects
+# mpv plays video and audio (chezmoi's mpv.desktop and mimeapps.list); Omarchy only
+# pulls it in as a dependency of its wallpaper engine, with Omaview as the player
+omarchy-pkg-add mpv
 omarchy-pkg-aur-add neofetch jellyfin-desktop
 # The package adds its own MediaInfo entry to Dolphin's right-click menu
 omarchy-pkg-add mediainfo-gui
