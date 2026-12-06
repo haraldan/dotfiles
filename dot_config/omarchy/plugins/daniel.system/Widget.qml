@@ -22,13 +22,18 @@ Panel {
   property bool guardsReady: false
   property int cursor: 0
   property bool cursorActive: false
+  // While Alt is held, rows with an `alt:` stand-in show and run it instead
+  // (Reboot -> Reboot to BIOS), like the Omarchy menu.
+  property bool altHeld: false
 
   // Rows without a `when:` show immediately; guarded rows wait for their answer.
   readonly property var visibleItems: {
     var out = []
     for (var i = 0; i < menu.items.length; i++) {
       var item = menu.items[i]
-      if (!item.when || guards[String(i)] === true) out.push(item)
+      if (item.when && guards[String(i)] !== true) continue
+      var alt = Model.altFor(menu.items, i, guards)
+      out.push({ base: item, alt: alt })
     }
     return out
   }
@@ -41,7 +46,12 @@ Panel {
     guardProc.running = true
   }
 
-  function activate(item) {
+  function shown(row) {
+    return row ? (root.altHeld && row.alt ? row.alt : row.base) : null
+  }
+
+  function activate(row) {
+    var item = shown(row)
     if (!item || !item.action) return
     root.close()
     Util.execDetached(item.action)
@@ -56,6 +66,7 @@ Panel {
 
   onMenuChanged: evaluateGuards()
   onOpenedChanged: {
+    altHeld = false
     if (opened) {
       cursor = 0
       cursorActive = false
@@ -154,6 +165,13 @@ Panel {
       onActivateRequested: if (root.cursorActive) root.activate(root.visibleItems[root.cursor])
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
+      onActiveFocusChanged: if (!activeFocus) root.altHeld = false
+      Keys.onPressed: function(event) {
+        root.altHeld = event.key === Qt.Key_Alt || (event.modifiers & Qt.AltModifier) !== 0
+      }
+      Keys.onReleased: function(event) {
+        if (event.key === Qt.Key_Alt) root.altHeld = false
+      }
 
       Column {
         id: column
@@ -169,9 +187,10 @@ Panel {
             required property int index
             width: column.width
             leftAlign: true
-            iconText: modelData.icon
+            readonly property var item: root.shown(modelData)
+            iconText: item.icon
             iconSize: Math.round(Style.font.display * 0.85)
-            text: modelData.label
+            text: item.label
             fontSize: Style.font.title
             foreground: root.bar.foreground
             fontFamily: root.bar.fontFamily

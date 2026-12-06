@@ -55,7 +55,8 @@ function systemItems(defaultRows, userRows) {
   }
 
   // An `alt:` entry only stands in for its row while Alt is held (Reboot ->
-  // Reboot to BIOS), so the menu keeps it out of the list; do the same.
+  // Reboot to BIOS), so the menu keeps it out of the list; do the same, and
+  // attach it to the row it replaces instead.
   var altIds = {}
   for (var a = 0; a < order.length; a++) {
     if (merged[order[a]].alt) altIds[String(merged[order[a]].alt)] = true
@@ -67,34 +68,55 @@ function systemItems(defaultRows, userRows) {
     var key = order[j]
     var e = merged[key]
     if (parentOf(key, e) !== MENU_ID || !e.action || altIds[key]) continue
+    var v = e.alt ? merged[String(e.alt)] : null
     items.push({
       id: key,
       icon: String(e.icon || ""),
       label: String(e.label || key),
       action: String(e.action),
-      when: String(e.when || "")
+      when: String(e.when || ""),
+      alt: v && v.action ? {
+        id: String(e.alt),
+        icon: String(v.icon || ""),
+        label: String(v.label || e.alt),
+        action: String(v.action),
+        when: String(v.when || "")
+      } : null
     })
   }
   return { icon: String(header.icon || ""), label: String(header.label || "System"), items: items }
 }
 
-// One bash script answering every `when:` guard as "<index>:<0|1>" lines.
+// One bash script answering every `when:` guard as "<index>:<0|1>" lines;
+// an Alt stand-in's guard answers as "a<index>:<0|1>".
 // The guards come from the user's own menu files, so they run with the same
 // trust the menu gives them.
 function guardScript(items) {
   var script = ""
   for (var i = 0; i < items.length; i++) {
-    if (!items[i].when) continue
-    script += "if { " + items[i].when + "; } >/dev/null 2>&1; then echo " + i + ":1; else echo " + i + ":0; fi\n"
+    if (items[i].when) script += guardLine(items[i].when, String(i))
+    if (items[i].alt && items[i].alt.when) script += guardLine(items[i].alt.when, "a" + i)
   }
   return script
+}
+
+function guardLine(when, key) {
+  return "if { " + when + "; } >/dev/null 2>&1; then echo " + key + ":1; else echo " + key + ":0; fi\n"
+}
+
+// The Alt stand-in for a row, or null when it has none or its guard failed.
+function altFor(items, index, guards) {
+  var item = items[index]
+  if (!item || !item.alt) return null
+  if (item.alt.when && guards["a" + index] !== true) return null
+  return item.alt
 }
 
 function parseGuards(raw) {
   var out = {}
   var lines = String(raw || "").split("\n")
   for (var i = 0; i < lines.length; i++) {
-    var m = /^(\d+):([01])$/.exec(lines[i].trim())
+    var m = /^(a?\d+):([01])$/.exec(lines[i].trim())
     if (m) out[m[1]] = m[2] === "1"
   }
   return out

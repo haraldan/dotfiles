@@ -74,7 +74,7 @@ Sources:
 
 Tasks:
 1. Cloned plugins: every plugin in the chezmoi source whose manifest.json has omarchy.clonedFrom. Do a three-way comparison: previous upstream vs my clone gives my edits, previous upstream vs new upstream gives the upstream changes. If upstream changed, rebase: start from the new upstream files, reapply my edits, keep my manifest id, name and clonedFrom. Leave out upstream files the plugin runs from the Omarchy path rather than from its own folder.
-2. My own plugins (no clonedFrom, not git checkouts): check that the Omarchy APIs they use still exist and behave the same (qs.Ui and qs.Commons components and properties, bar and shell functions, Hyprland global shortcut names such as omarchy:menu.root). Diff previous vs new shell/Ui, shell/Commons and shell/plugins/bar for anything they rely on.
+2. My own plugins (no clonedFrom, not git checkouts): check that the Omarchy APIs they use still exist and behave the same (qs.Ui and qs.Commons components and properties, bar and shell functions, Hyprland global shortcut names such as omarchy:menu.root). Diff previous vs new shell/Ui, shell/Commons and shell/plugins/bar for anything they rely on. A plugin that reads Omarchy data or copies an Omarchy feature (its entry under "My own additions" in task 8 says which) must also keep behaving like that feature: when upstream changed it, propose bringing the plugin in line, not just hiding what broke.
 3. Third-party plugins that are git checkouts (they have a .git folder): do not edit them. Only report problems and suggest omarchy plugin update.
 4. Migrations: list the migrations in $omarchy_path/migrations that are not in the previous snapshot. They show what the update changed in user config; check whether each touched files that chezmoi manages and whether the change needs mirroring into the repo, or conflicts with my customizations. Watch especially for migrations that undo my choices:
    - changing dock visibility (I keep the dock off: dock.visibility = off in the shell.json template)
@@ -102,7 +102,8 @@ Tasks:
    - without one: check whether the Omarchy behaviour it works around still exists in the new $omarchy_path
    - for the "Watching only" entries, report what the entry asks for
    - when one can go, propose removing the workaround and its entry. If this update adds a new workaround or changes one, propose updating the file.
-9. After changing plugins or shell config, run omarchy restart shell and check journalctl --user for QML errors from my plugins.
+   - for the "My own additions" entries: diff what each lists under "Relies on" (previous vs new) and do what its "Check" asks. When an addition drifted, propose the fix to the addition, and update its entry if what it relies on changed. These entries list only what tasks 2, 5 and 7 don't cover; don't report a finding again here that one of those tasks already reported.
+9. After changing plugins or shell config, run chezmoi apply, check that chezmoi diff --recursive ~/.config/omarchy is empty (without --recursive a directory argument compares only the directory itself), then run omarchy restart shell and check journalctl --user for QML errors from my plugins. A plugin change only counts as done once the restarted shell runs it.
 
 Rules:
 - Never commit or push. Leave all changes uncommitted.

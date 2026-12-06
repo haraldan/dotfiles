@@ -1,12 +1,14 @@
 # Omarchy workarounds
 
 Everything in these dotfiles that works around a bug or an unwanted default, rather than just
-configuring a preference. The post-update drift check (task 8 in
+configuring a preference, plus my own additions that build on Omarchy internals (last section).
+The post-update drift check (task 8 in
 dot_config/omarchy/hooks/post-update.d/executable_drift-check) goes through it after every Omarchy
 update. Repo only: listed in .chezmoiignore, never deployed.
 
 Only the current state belongs here, no history. Adding a workaround: add an entry with the
 upstream issue, if any, and a concrete "drop when". Dropping one: remove its entry in the same change.
+Adding an addition: list what it relies on, concretely enough to diff against a new Omarchy.
 
 ## Waiting on an upstream Omarchy issue
 
@@ -94,6 +96,65 @@ upstream issue, if any, and a concrete "drop when". Dropping one: remove its ent
   is plugged in.
 - **Drop when:** the shell's battery service (shell/plugins/services/battery) dismisses the
   warning once the battery stops discharging.
+
+## My own additions
+
+Not workarounds: features I added on top of Omarchy. They have no "drop when"; after an update,
+check what each relies on and fix the addition when it drifted. "Relies on" lists only what the
+drift check's other tasks don't already cover (APIs and shortcut names used by my plugins,
+extension ids, shell.json keys, omarchy-* commands, command overrides, themes, desktop entries,
+etc/ against etc-overrides, hyprland.lua internals).
+
+### System menu bar button
+- **Where:** dot_config/omarchy/plugins/daniel.system.
+- **What:** power button whose panel lists the Omarchy menu's System submenu, Alt swapping a row
+  for its stand-in (Reboot -> Reboot to BIOS) like the menu does.
+- **Relies on:** the menu JSONC format it parses itself (dotted ids, the system submenu, when:,
+  alt:, comment and trailing-comma stripping) and the menu's row semantics in
+  shell/plugins/menu/MenuModel.js (altVariant, altVariantIds).
+- **Check:** new or changed row fields or system.* entries in default/omarchy/omarchy-menu.jsonc
+  and MenuModel.js (for example disabled:, checked:, title:, provider rows). The panel must behave
+  like the menu's System submenu, not just stop showing a wrong row.
+
+### Menu bar button
+- **Where:** dot_config/omarchy/plugins/daniel.menu.
+- **What:** the stock menu button, left-click only, with the corner gap clickable.
+- **Check:** changes to omarchy.menu's BarWidget (look, icon, behaviour) to copy over.
+
+### Menu extensions
+- **Where:** dot_config/omarchy/extensions/omarchy-menu.jsonc.
+- **What:** Apps as a searchable list instead of the dock's grid; Learn hidden.
+- **Relies on:** the apps provider (providers map in shell/plugins/menu/Menu.qml). Overrides
+  replace whole fields, so the apps entry repeats the default's fields.
+- **Check:** new fields on the default apps entry to copy over, and new learn.* children to hide.
+
+### omarchy-agent opens in a Herdr tab
+- **Where:** dot_local/lib/omarchy-overrides/executable_omarchy-agent.
+- **Relies on:** the Quake console's special:qconsole workspace and its `omarchy-agent --pick`
+  launch.
+
+### Focused-window screenshot (Alt+Print)
+- **Where:** dot_local/bin/executable_screenshot-window, bound in dot_config/hypr/bindings.lua.
+- **Relies on:** the screenshot dir variables (OMASNAP_SCREENSHOT_DIR, OMARCHY_SCREENSHOT_DIR).
+- **Check:** whether omasnap gained a focused-window mode; if so, switch the binding to it and
+  delete the script.
+
+### Qt apps follow the light/dark preference
+- **Where:** dot_local/bin/executable_qt-color-scheme, dot_config/systemd/user/qt-color-scheme.service,
+  dot_config/omarchy/hooks/theme-set.d/executable_dolphin-colors and executable_qt-color-scheme.
+- **Relies on:** Omarchy theming Qt through qtengine: ~/.config/qtengine/config.json as
+  omarchy-theme-set-qt writes it, and colors.toml and qtengine.colors under
+  ~/.local/state/omarchy/current/theme.
+
+### Every stock background in my theme
+- **Where:** dot_config/omarchy/hooks/theme-set.d/executable_all-backgrounds.
+- **Relies on:** stock backgrounds at themes/<name>/backgrounds/ and the background picker also
+  listing ~/.config/omarchy/backgrounds/<theme>/ (symlinks followed).
+
+### Windows VM starts without a password prompt
+- **Where:** etc/polkit-1/rules.d/49-omarchy-windows-vm.rules (installed by hand).
+- **Relies on:** omarchy-windows-vm elevating with exactly pkexec /usr/bin/omarchy-windows-vm
+  __priv up_wait. If the command line changes, the prompt comes back.
 
 ## Not Omarchy's bugs
 
