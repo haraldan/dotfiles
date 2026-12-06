@@ -1,3 +1,5 @@
+# Named mpv-player.desktop rather than mpv.desktop: Omarchy hides the "mpv" id
+# from its app launcher (default/omarchy/launcher.hides), even for a user's own entry.
 [Desktop Entry]
 Type=Application
 Name=Media Player

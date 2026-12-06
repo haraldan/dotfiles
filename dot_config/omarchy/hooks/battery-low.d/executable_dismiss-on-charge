@@ -1,12 +1,15 @@
 #!/bin/bash
 
-# The low-battery warning is critical, so the shell never expires it. Watch for
-# a charger in the background and dismiss the warning once one is plugged in.
+# The low-battery warning stays up for its full 30 s even after a charger is
+# plugged in. Watch for a charger in the background and dismiss it at once;
+# after 30 s the warning has expired and there is nothing left to dismiss.
 
 ac=/sys/class/power_supply/AC/online
 [[ -r $ac ]] || exit 0
 
 setsid -f bash -c '
-  until [[ $(cat "$1" 2>/dev/null) == 1 ]]; do sleep 3; done
-  omarchy-notification-dismiss "Time to recharge!"
-' _ "$ac" </dev/null >/dev/null 2>&1
+  for _ in {1..10}; do
+    [[ $(cat "$1" 2>/dev/null) == 1 ]] && exec omarchy-notification-dismiss "$2"
+    sleep 3
+  done
+' _ "$ac" "$(omarchy-i18n battery.lowTitle)" </dev/null >/dev/null 2>&1

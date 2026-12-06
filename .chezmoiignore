@@ -1,6 +1,7 @@
 # Repo files, never deployed
 boot
 etc
+OMARCHY_WORKAROUNDS.md
 omarchy_install_software.sh
 ubuntu_install_software.sh
 windows_install_software.ps1
@@ -20,6 +21,7 @@ windows_install_software.ps1
 .local/bin/herdr-open-tab
 .local/bin/mpv-open
 .local/bin/qt-color-scheme
+.local/bin/screenshot-window
 .local/bin/xfreerdp3
 .local/lib/omarchy-overrides
 .local/share

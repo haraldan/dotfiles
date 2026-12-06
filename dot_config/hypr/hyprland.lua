@@ -9,12 +9,24 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- Or disable only bindings for Omarchy's preinstalled apps/web apps while
 -- keeping core window-manager bindings:
 -- omarchy_preinstalled_bindings = false
+
+-- None of Omarchy's default bindings: every binding is in hypr/bindings.lua,
+-- which loads Omarchy's media keys itself.
+omarchy_default_bindings = false
 --
 -- Disable Omarchy's default touchpad gestures. Add your own in hypr/input.lua.
 -- omarchy_default_gestures = false
 
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
+
+-- Global workspaces instead of Omarchy's per-monitor blocks (each monitor its own
+-- 1-10, as 1-10, 11-20, ...): Super+1 is workspace 1 wherever it is, and the
+-- hyprmoncfg profiles pin workspaces to monitors. Omarchy re-sorts workspaces
+-- into blocks on start, config reload and monitor changes through
+-- o.workspaces.reconcile, and has no setting for it, so this turns that off.
+-- The bindings in hypr/bindings.lua use plain workspace ids.
+o.workspaces.reconcile = function() end
 
 -- Personal overrides of Omarchy commands live in ~/.local/lib/omarchy-overrides.
 -- Omarchy puts its own bin dir first on PATH, so put the overrides ahead of it.
@@ -43,14 +55,14 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
--- Jellyfin Desktop only inhibits idle via org.freedesktop.ScreenSaver, which nothing
--- answers on Omarchy 4.0 yet (see omacom/omarchy#13359). Remove once that lands.
-o.window("(?i).*jellyfin.*", { idle_inhibit = "focus" })
-
 -- Gwenview pops up floating with no transparency, same as Omarchy does for its own viewer (Omaview).
 o.window("^(org.kde.gwenview)$", { tag = "+floating-window" })
 o.window("^(org.kde.gwenview)$", { tag = "-default-opacity" })
 o.window("^(org.kde.gwenview)$", { opacity = "1 1" })
+
+-- mpv floats centered at 875x600, as Omarchy did before 4.6.0 dropped it from its
+-- floating-window list (Omaview took over as the player there).
+o.window("^(mpv)$", { tag = "+floating-window" })
 
 -- Don't let AnyDesk grab Super & co; keep Hyprland bindings working while it's focused.
 o.window("^(anydesk)$", { no_shortcuts_inhibit = true })

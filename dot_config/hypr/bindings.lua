@@ -1,32 +1,33 @@
--- Keep only your personal keybinding overrides here. Add new bindings or
--- unbind defaults before replacing them.
-
+-- Every keybinding. Omarchy's default bindings are off (omarchy_default_bindings
+-- in hyprland.lua): only what is bound here exists, apart from Omarchy's media
+-- keys, which are loaded whole below.
+--
 -- See current bindings and descriptions:
 --   omarchy menu keybindings --print
+--
+-- Omarchy's defaults, to copy from: $OMARCHY_PATH/default/hypr/bindings/
 
--- To disable every Omarchy default binding, set this in
--- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add
--- only the bindings you want below:
---   omarchy_default_bindings = false
+-- ---------------------------------------------------------------------------
+-- Hardware keys
+-- ---------------------------------------------------------------------------
 
--- To disable all preinstalled app/webapp bindings, set:
---   omarchy_preinstalled_bindings = false
+-- Volume, brightness, keyboard backlight, touchpad and media keys, kept as
+-- Omarchy maintains them.
+require("default.hypr.bindings.media")
 
--- Add a new binding.
--- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
+-- Not Shift+Mute (switch audio output).
+hl.unbind("SHIFT + XF86AudioMute")
 
--- Change an existing binding by unbinding it first, then binding the key again.
--- This example changes SUPER+SPACE from the launcher to the Omarchy root menu.
--- hl.unbind("SUPER + SPACE")
--- o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu toggle root")
+-- Volume keys step by 2% instead of 5% (Alt + key still steps by 1%).
+hl.unbind("XF86AudioRaiseVolume")
+hl.unbind("XF86AudioLowerVolume")
+o.bind("XF86AudioRaiseVolume", "Volume up", "omarchy-audio-output-volume +2", { locked = true, repeating = true })
+o.bind("XF86AudioLowerVolume", "Volume down", "omarchy-audio-output-volume -2", { locked = true, repeating = true })
 
--- Disable a default binding without replacing it.
--- hl.unbind("SUPER + SHIFT + B")
-
--- Logitech MX Keys examples:
--- o.bind("SUPER + SHIFT + S", nil, "omarchy-capture-screenshot")
--- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
+-- Lid (from Omarchy's utilities.lua). The power button shuts down, closing apps first.
+o.bind("XF86PowerOff", "Shut down", "omarchy-system shutdown", { locked = true })
+o.bind("switch:on:Lid Switch", nil, "omarchy-system-lid-close", { locked = true })
+o.bind("switch:off:Lid Switch", nil, "omarchy-system-lid-open", { locked = true })
 
 -- Switch keyboard layout with Left Ctrl + Left Shift, pressed in either order.
 -- Done here rather than with xkb's grp:lctrl_lshift_toggle, which clashes with
@@ -41,158 +42,61 @@ o.bind("SHIFT + Control_L", "Switch keyboard layout", "hyprctl switchxkblayout a
 o.bind("CTRL + SHIFT + Shift_L", "Switch keyboard layout", "hyprctl switchxkblayout all next", opts)
 o.bind("CTRL + SHIFT + Control_L", "Switch keyboard layout", "hyprctl switchxkblayout all next", opts)
 
--- Vim-style window navigation: Super+hjkl focuses, Super+Shift+hjkl swaps.
--- The arrow-key versions stay bound. Omarchy's Super+J/K/L move to Super+Alt,
--- and the tmux keybindings menu moves from Super+Alt+K to Super+Alt+T.
-hl.unbind("SUPER + J")
-hl.unbind("SUPER + K")
-hl.unbind("SUPER + L")
-hl.unbind("SUPER + ALT + K")
-
-o.bind("SUPER + H", "Focus on left window", hl.dsp.focus({ direction = "l" }))
-o.bind("SUPER + J", "Focus on below window", hl.dsp.focus({ direction = "d" }))
-o.bind("SUPER + K", "Focus on above window", hl.dsp.focus({ direction = "u" }))
-o.bind("SUPER + L", "Focus on right window", hl.dsp.focus({ direction = "r" }))
-
-o.bind("SUPER + SHIFT + H", "Swap window to the left", hl.dsp.window.swap({ direction = "l" }))
-o.bind("SUPER + SHIFT + J", "Swap window down", hl.dsp.window.swap({ direction = "d" }))
-o.bind("SUPER + SHIFT + K", "Swap window up", hl.dsp.window.swap({ direction = "u" }))
-o.bind("SUPER + SHIFT + L", "Swap window to the right", hl.dsp.window.swap({ direction = "r" }))
-
-o.bind("SUPER + ALT + J", "Toggle window split", hl.dsp.layout("togglesplit"))
-o.bind("SUPER + ALT + K", "Keybindings", "omarchy-menu-keybindings")
-o.bind("SUPER + ALT + L", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
-o.bind("SUPER + ALT + T", "Tmux keybindings", "omarchy-menu-tmux-keybindings")
-
--- Super+F: full width, Super+Shift+F: full screen, Super+Ctrl+F and
--- Super+Alt+F: nothing. Omarchy's tiled full screen is dropped.
-hl.unbind("SUPER + F")
-hl.unbind("SUPER + SHIFT + F")
-hl.unbind("SUPER + CTRL + F")
-hl.unbind("SUPER + ALT + F")
-hl.unbind("SUPER + ALT + SHIFT + F")
-o.bind("SUPER + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))
-o.bind("SUPER + SHIFT + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-o.bind("ALT + RETURN", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
--- Right Alt is AltGr (MOD5) in the us(intl) layout; AltGr+Enter types nothing.
-o.bind("MOD5 + RETURN", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-
--- Super+E: Dolphin as the file manager, Super+Shift+E: Yazi (replaces HEY).
--- Super+Ctrl+E (was: emoji picker) is left unbound.
-hl.unbind("SUPER + SHIFT + E")
-hl.unbind("SUPER + CTRL + E")
-o.bind("SUPER + E", "File manager", { launch = "dolphin --new-window" })
-o.bind("SUPER + SHIFT + E", "Yazi", { tui = "yazi" })
-
--- Close window on Super+Q instead of Super+W.
-hl.unbind("SUPER + W")
-o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
-
--- Move window to scratchpad on Super+Shift+S (replaces Google Maps) instead of Super+Alt+S.
-hl.unbind("SUPER + ALT + S")
-hl.unbind("SUPER + SHIFT + S")
-o.bind("SUPER + SHIFT + S", "Move window to scratchpad", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
-
--- Agent on Super+A instead of Super+Shift+Ctrl+A.
-hl.unbind("SUPER + SHIFT + CTRL + A")
-o.bind("SUPER + A", "Agent", "omarchy-agent --pick")
-
--- Super+N/P: next/previous workspace, like Super+Tab/Super+Shift+Tab.
-o.bind("SUPER + N", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
-o.bind("SUPER + P", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
-
--- WhatsApp on Super+Shift+W (replaces Omawrite, uninstalled) instead of Super+Shift+Alt+G.
-hl.unbind("SUPER + SHIFT + W")
-hl.unbind("SUPER + SHIFT + ALT + G")
-o.bind("SUPER + SHIFT + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
-
--- Super+Alt+Space opens the apps as a list in the menu instead of the dock's grid.
-hl.unbind("SUPER + ALT + SPACE")
-o.bind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
-
--- Ctrl+H/J/K/L in the Omarchy menu act as Left/Down/Up/Right (back, down, up,
--- open), leaving plain letters for search. Bound only while the menu's layer
--- is on screen, same pattern Omarchy uses for the screenshot region picker.
-local menu_binds = {}
-local preselect_shutdown = false
-
-local function send_menu_key(key)
-  return function()
-    hl.dispatch(hl.dsp.send_key_state({ mods = "", key = key, state = "down" }))
-    hl.timer(function()
-      hl.dispatch(hl.dsp.send_key_state({ mods = "", key = key, state = "up" }))
-    end, { timeout = 50, type = "oneshot" })
-  end
-end
-
-hl.on("layer.opened", function(layer)
-  if layer.namespace == "omarchy-menu" and #menu_binds == 0 then
-    for vim_key, key in pairs({ H = "Left", J = "Down", K = "Up", L = "Right" }) do
-      table.insert(menu_binds, hl.bind("CTRL + " .. vim_key, send_menu_key(key), { repeating = true, description = "Menu " .. key:lower() }))
-    end
-    if preselect_shutdown then
-      preselect_shutdown = false
-      send_menu_key("Up")()
-    end
-  end
-end)
-
--- Alt+F4 and Super+Escape open the system menu (lock, suspend, restart,
--- shutdown) with Shutdown already selected. The menu always opens on its first
--- row and Shutdown is the last, so one Up (which wraps) lands on it. If the
--- menu is already open, either key just closes it like the toggle does.
-local function system_menu_on_shutdown()
-  preselect_shutdown = #menu_binds == 0
-  hl.dispatch(hl.dsp.exec_cmd("omarchy-menu toggle system"))
-end
-o.bind("ALT + F4", "System menu", system_menu_on_shutdown)
-o.rebind("SUPER + ESCAPE", "System menu", system_menu_on_shutdown)
-
-hl.on("layer.closed", function(layer)
-  if layer.namespace == "omarchy-menu" then
-    for _, keybind in ipairs(menu_binds) do
-      keybind:unbind()
-    end
-    menu_binds = {}
-  end
-end)
-
--- Jellyfin on Super+Shift+V.
-o.bind("SUPER + SHIFT + V", "Jellyfin", { launch = "jellyfin-desktop" })
-
--- Perplexity on Super+Shift+A instead of ChatGPT.
-hl.unbind("SUPER + SHIFT + A")
-o.bind("SUPER + SHIFT + A", "Perplexity", { webapp = "https://www.perplexity.ai" })
-
--- Disable Super+Shift+Alt+A (was: Grok).
-hl.unbind("SUPER + SHIFT + ALT + A")
-
--- Gmail on Super+Shift+G (replaces Signal) instead of HEY on Super+Shift+E.
--- Super+Shift+Alt+E (was: HEY, new email) is left unbound.
-hl.unbind("SUPER + SHIFT + ALT + E")
-hl.unbind("SUPER + SHIFT + G")
-o.bind("SUPER + SHIFT + G", "Email", { webapp = "https://mail.google.com" })
-
--- Telegram on Super+Shift+T instead of Activity (btop).
-hl.unbind("SUPER + SHIFT + T")
-o.bind("SUPER + SHIFT + T", "Telegram", { webapp = "https://web.telegram.org" })
-
--- Google Calendar on Super+Shift+C instead of HEY Calendar.
-hl.unbind("SUPER + SHIFT + C")
-o.bind("SUPER + SHIFT + C", "Calendar", { webapp = "https://calendar.google.com/" })
-
--- GitHub on Super+Shift+R (repositories).
-o.bind("SUPER + SHIFT + R", "GitHub", { webapp = "https://github.com/haraldan?tab=repositories" })
-
--- Disable Super+Shift+X and Super+Shift+Alt+X (was: X, X Post).
-hl.unbind("SUPER + SHIFT + X")
-hl.unbind("SUPER + SHIFT + ALT + X")
-
--- Disable Super+Shift+P (was: Google Photos).
-hl.unbind("SUPER + SHIFT + P")
-
 -- Disable middle click
 hl.bind("mouse:274", function() end, { description = "Disable middle click" })
+
+-- ---------------------------------------------------------------------------
+-- Windows
+-- ---------------------------------------------------------------------------
+
+o.bind("SUPER + T", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
+
+-- Super+F: full width, Super+Shift+F: full screen.
+o.bind("SUPER + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))
+o.bind("SUPER + SHIFT + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+
+-- Focus with Super+hjkl or arrows, swap with Super+Shift+hjkl or arrows.
+local directions = {
+  { vim = "H", arrow = "LEFT", dir = "l", focus = "Focus on left window", swap = "Swap window to the left" },
+  { vim = "J", arrow = "DOWN", dir = "d", focus = "Focus on below window", swap = "Swap window down" },
+  { vim = "K", arrow = "UP", dir = "u", focus = "Focus on above window", swap = "Swap window up" },
+  { vim = "L", arrow = "RIGHT", dir = "r", focus = "Focus on right window", swap = "Swap window to the right" },
+}
+for _, d in ipairs(directions) do
+  for _, key in ipairs({ d.vim, d.arrow }) do
+    o.bind("SUPER + " .. key, d.focus, hl.dsp.focus({ direction = d.dir }))
+    o.bind("SUPER + SHIFT + " .. key, d.swap, hl.dsp.window.swap({ direction = d.dir }))
+  end
+end
+
+o.bind("SUPER + ALT + J", "Toggle window split", hl.dsp.layout("togglesplit"))
+o.bind("SUPER + ALT + L", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+o.bind("XF86Display", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+
+-- Alt+Tab cycles windows. Going backwards lowers the window it leaves instead of
+-- raising the one it lands on: bring_to_top moves the active window to the end
+-- of the same list cycle_next walks, so a raise there ping-pongs.
+o.bind("ALT + SHIFT + TAB", "Reveal active window on top", hl.dsp.window.alter_zorder({ mode = "bottom" }))
+o.bind("ALT + TAB", "Focus on next window", hl.dsp.window.cycle_next())
+o.bind("ALT + SHIFT + TAB", "Focus on previous window", hl.dsp.window.cycle_next({ next = false }))
+o.bind("ALT + TAB", "Reveal active window on top", hl.dsp.window.bring_to_top())
+
+-- Resize with Super+-/= (code:20/21): Alt for a little, Ctrl for a lot.
+-- Super+Shift+-/= resize the height.
+for _, size in ipairs({
+  { mods = "", step = 100, label = "" },
+  { mods = "ALT + ", step = 25, label = " a little" },
+  { mods = "CTRL + ", step = 300, label = " a lot" },
+}) do
+  local mods, step, label = size.mods, size.step, size.label
+  o.bind("SUPER + " .. mods .. "code:20", "Expand window left" .. label, hl.dsp.window.resize({ x = -step, y = 0, relative = true }))
+  o.bind("SUPER + " .. mods .. "code:21", "Shrink window left" .. label, hl.dsp.window.resize({ x = step, y = 0, relative = true }))
+end
+o.bind("SUPER + SHIFT + code:20", "Shrink window up", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
+o.bind("SUPER + SHIFT + code:21", "Expand window down", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
+
+o.bind("SUPER + mouse:272", "Move window", hl.dsp.window.drag(), { mouse = true })
+o.bind("SUPER + mouse:273", "Resize window", hl.dsp.window.resize(), { mouse = true })
 
 -- Double-clicking the top of a tiled window toggles maximize like Super+F.
 -- RDP windows are skipped, since their top is the remote desktop's content.
@@ -241,8 +145,163 @@ do
   end, { non_consuming = true, description = "Toggle maximize on top bar double-click" })
 end
 
--- Volume keys step by 2% instead of the default 5% (ALT + key still steps by 1%).
-hl.unbind("XF86AudioRaiseVolume")
-hl.unbind("XF86AudioLowerVolume")
-o.bind("XF86AudioRaiseVolume", "Volume up", "omarchy-audio-output-volume +2", { locked = true, repeating = true })
-o.bind("XF86AudioLowerVolume", "Volume down", "omarchy-audio-output-volume -2", { locked = true, repeating = true })
+-- ---------------------------------------------------------------------------
+-- Workspaces
+-- ---------------------------------------------------------------------------
+
+-- Global workspaces 1-10, not Omarchy's per-monitor ones (see hyprland.lua):
+-- Super+3 is workspace 3 on whichever monitor holds it.
+for workspace = 1, 10 do
+  local key = "code:" .. tostring(workspace + 9)
+  local id = tostring(workspace)
+  o.bind("SUPER + " .. key, "Switch to workspace " .. workspace, hl.dsp.focus({ workspace = id }))
+  o.bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. workspace, hl.dsp.window.move({ workspace = id, follow = true }))
+end
+
+-- Super+N/P (and Super+Tab/Super+Shift+Tab): next/previous workspace.
+o.bind("SUPER + N", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
+o.bind("SUPER + P", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
+o.bind("SUPER + TAB", "Next workspace", hl.dsp.focus({ workspace = "m+1" }))
+o.bind("SUPER + SHIFT + TAB", "Previous workspace", hl.dsp.focus({ workspace = "m-1" }))
+o.bind("SUPER + CTRL + TAB", "Former workspace", hl.dsp.focus({ workspace = "previous_per_monitor" }))
+
+-- Scratchpad: Super+S shows it, Super+Shift+S moves the window there.
+o.bind("SUPER + S", "Toggle scratchpad", hl.dsp.workspace.toggle_special("scratchpad"))
+o.bind("SUPER + SHIFT + S", "Move window to scratchpad", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
+
+-- Quake console on Super+` (code:49).
+o.bind("SUPER + code:49", "Toggle Quake console", hl.dsp.workspace.toggle_special("qconsole"))
+o.bind("SUPER + SHIFT + code:49", "Move window to Quake console", hl.dsp.window.move({ workspace = "special:qconsole", follow = false }))
+
+-- ---------------------------------------------------------------------------
+-- Apps
+-- ---------------------------------------------------------------------------
+
+-- Herdr on Super+Enter, the plain terminal on Super+Ctrl+Enter.
+o.bind("SUPER + RETURN", "Herdr", { omarchy = "terminal-herdr" })
+o.bind("SUPER + CTRL + RETURN", "Terminal", o.launch_terminal())
+o.bind("SUPER + SHIFT + RETURN", "Browser", { omarchy = "browser" })
+o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })
+
+-- Super+E: Dolphin as the file manager, Super+Shift+E: Yazi.
+o.bind("SUPER + E", "File manager", { launch = "dolphin --new-window" })
+o.bind("SUPER + SHIFT + E", "Yazi", { tui = "yazi" })
+
+o.bind("SUPER + A", "Agent", "omarchy-agent --pick")
+o.bind("SUPER + SHIFT + V", "Jellyfin", { launch = "jellyfin-desktop" })
+
+-- Web apps.
+o.bind("SUPER + SHIFT + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
+o.bind("SUPER + SHIFT + A", "Perplexity", { webapp = "https://www.perplexity.ai" })
+o.bind("SUPER + SHIFT + G", "Email", { webapp = "https://mail.google.com" })
+o.bind("SUPER + SHIFT + C", "Calendar", { webapp = "https://calendar.google.com/" })
+o.bind("SUPER + SHIFT + R", "GitHub", { webapp = "https://github.com/haraldan?tab=repositories" })
+o.bind("SUPER + SHIFT + T", "Telegram", { webapp = "https://web.telegram.org" })
+
+-- ---------------------------------------------------------------------------
+-- Omarchy shell
+-- ---------------------------------------------------------------------------
+
+o.bind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
+-- Apps as a list in the menu instead of the dock's grid.
+o.bind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
+o.bind("SUPER + V", "Clipboard manager", { panel = "omarchy.clipboard" })
+o.bind("SUPER + CTRL + L", "Lock system", "omarchy-system-lock")
+
+o.bind("SUPER + ALT + K", "Keybindings", "omarchy-menu-keybindings")
+o.bind("SUPER + ALT + T", "Tmux keybindings", "omarchy-menu-tmux-keybindings")
+
+-- xkbcommon names the comma keysym "comma"; the upper-case "COMMA" does not match.
+o.bind("SUPER + comma", "Dismiss, invoke, or focus last notification", { ipc = "notifications.act" })
+o.bind("SUPER + SHIFT + comma", "Dismiss all notifications", { ipc = "notifications.dismissAll" })
+o.bind("SUPER + CTRL + comma", "Control notifications with the keyboard", { ipc = "notifications.keyboard" })
+o.bind("SUPER + ALT + comma", "Dismiss last notification", { ipc = "notifications.dismissOne" })
+
+-- Capture: Print saves the whole screen, Alt+Print the focused window, both
+-- straight to ~/Pictures/Screenshots. Super+Print opens Omarchy's screenshot
+-- overlay (region, window or screen, with editing).
+o.bind("PRINT", "Screenshot of the screen", "omarchy-capture-screenshot fullscreen save")
+o.bind("ALT + PRINT", "Screenshot of the window", "$HOME/.local/bin/screenshot-window")
+o.bind("SUPER + PRINT", "Screenshot", "omarchy-capture-screenshot")
+o.bind("SUPER + ALT + code:34", "Make webcam overlay smaller", "omarchy-capture-webcam-resize smaller")
+o.bind("SUPER + ALT + code:35", "Make webcam overlay larger", "omarchy-capture-webcam-resize larger")
+
+-- Vim-style Ctrl navigation in shell layers, leaving plain letters for search:
+-- Ctrl+H/J/K/L in the Omarchy menu act as Left/Down/Up/Right (back, down, up,
+-- open), Ctrl+J/K in the clipboard manager as Down/Up. Bound only while the
+-- layer is on screen.
+local nav_keys = {
+  ["omarchy-menu"] = { H = "Left", J = "Down", K = "Up", L = "Right" },
+  ["omarchy-clipboard"] = { J = "Down", K = "Up" },
+}
+local nav_binds = {}
+local preselect_shutdown = false
+
+local function send_key(key)
+  return function()
+    hl.dispatch(hl.dsp.send_key_state({ mods = "", key = key, state = "down" }))
+    hl.timer(function()
+      hl.dispatch(hl.dsp.send_key_state({ mods = "", key = key, state = "up" }))
+    end, { timeout = 50, type = "oneshot" })
+  end
+end
+
+local function menu_open()
+  return nav_binds["omarchy-menu"] ~= nil
+end
+
+hl.on("layer.opened", function(layer)
+  local keys = nav_keys[layer.namespace]
+  if not keys or nav_binds[layer.namespace] then
+    return
+  end
+
+  local binds = {}
+  for vim_key, key in pairs(keys) do
+    table.insert(binds, hl.bind("CTRL + " .. vim_key, send_key(key), { repeating = true, description = "Navigate " .. key:lower() }))
+  end
+  nav_binds[layer.namespace] = binds
+
+  if layer.namespace == "omarchy-menu" and preselect_shutdown then
+    preselect_shutdown = false
+    send_key("Up")()
+  end
+end)
+
+hl.on("layer.closed", function(layer)
+  local binds = nav_binds[layer.namespace]
+  if binds then
+    for _, keybind in ipairs(binds) do
+      keybind:unbind()
+    end
+    nav_binds[layer.namespace] = nil
+  end
+end)
+
+-- Super+Q closes the Omarchy menu or the clipboard manager when one is open
+-- (they are shell overlays, not windows, so Hyprland's close does nothing to
+-- them), and the focused window otherwise.
+local close_layer = {
+  ["omarchy-menu"] = "omarchy-menu close",
+  ["omarchy-clipboard"] = "omarchy-shell -q shell hide omarchy.clipboard",
+}
+o.bind("SUPER + Q", "Close window", function()
+  for namespace, command in pairs(close_layer) do
+    if nav_binds[namespace] then
+      hl.dispatch(hl.dsp.exec_cmd(command))
+      return
+    end
+  end
+  hl.dispatch(hl.dsp.window.close())
+end)
+
+-- Alt+F4 and Super+Escape open the system menu (lock, suspend, restart,
+-- shutdown) with Shutdown already selected. The menu always opens on its first
+-- row and Shutdown is the last, so one Up (which wraps) lands on it. If the
+-- menu is already open, either key just closes it like the toggle does.
+local function system_menu_on_shutdown()
+  preselect_shutdown = not menu_open()
+  hl.dispatch(hl.dsp.exec_cmd("omarchy-menu toggle system"))
+end
+o.bind("ALT + F4", "System menu", system_menu_on_shutdown)
+o.bind("SUPER + ESCAPE", "System menu", system_menu_on_shutdown)

@@ -16,7 +16,7 @@ sudo pacman -Syu
 omarchy-pkg-add chezmoi keychain openssh sshpass base-devel rustup
 
 # Remove unused apps
-omarchy-pkg-drop starship webp-pixbuf-loader xournalpp obs-studio papers libreoffice-fresh
+omarchy-pkg-drop starship webp-pixbuf-loader xournalpp obs-studio papers libreoffice-fresh omaview
 # Remove unused web apps
 omarchy-webapp-remove HEY
 omarchy-webapp-remove X
@@ -36,8 +36,8 @@ omarchy-pkg-add ttf-cascadia-mono-nerd
 
 # Desktop apps (chezmoi's EasyEffects drop-in delays its autostart until the tray is up)
 omarchy-pkg-add dolphin dolphin-plugins okular gwenview easyeffects
-# mpv plays video and audio (chezmoi's mpv.desktop and mimeapps.list); Omarchy only
-# pulls it in as a dependency of its wallpaper engine, with Omaview as the player
+# mpv plays video and audio (chezmoi's mpv-player.desktop and mimeapps.list); Omarchy only
+# pulls it in as its video-wallpaper engine, and hides the "mpv" launcher id from its menu
 omarchy-pkg-add mpv
 omarchy-pkg-aur-add neofetch jellyfin-desktop
 # The package adds its own MediaInfo entry to Dolphin's right-click menu

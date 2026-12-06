@@ -1,0 +1,21 @@
+#!/bin/bash
+# Screenshot of the focused window, saved next to Omarchy's screenshots
+# (omasnap has no focused-window mode, only an interactive window picker).
+# Bound to Alt+Print in hypr/bindings.lua.
+
+set -euo pipefail
+
+dir="${OMASNAP_SCREENSHOT_DIR:-${OMARCHY_SCREENSHOT_DIR:-$HOME/Pictures/Screenshots}}"
+file="$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
+
+# Position and size in layout coordinates, which is what grim -g takes.
+geometry=$(hyprctl activewindow -j | jq -r 'select(.size) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+if [[ -z $geometry ]]; then
+  omarchy-notification-send "No window to capture"
+  exit 1
+fi
+
+mkdir -p "$dir"
+grim -g "$geometry" "$file"
+omarchy-notification-send --image "$file" "Window screenshot saved" "$file" \
+  --action "Open" xdg-open "$file"
