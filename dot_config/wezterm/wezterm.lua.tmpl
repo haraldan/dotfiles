@@ -113,6 +113,12 @@ config.keys = {
 		mods = "NONE",
 		action = wezterm.action.ScrollByPage(1),
 	},
+	-- Shift+Enter sends ESC+CR (Alt+Enter), which survives ConPTY/WSL/herdr; Claude Code treats it as a newline
+	{
+		key = "Enter",
+		mods = "SHIFT",
+		action = wezterm.action.SendString("\x1b\r"),
+	},
 }
 
 config.mouse_bindings = {
