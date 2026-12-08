@@ -1,5 +1,21 @@
 return {
 	{
+		"ptdewey/plantuml-lsp",
+		ft = "plantuml",
+		build = "go build",
+		dependencies = { "neovim/nvim-lspconfig", "hrsh7th/cmp-nvim-lsp" },
+		config = function(plugin)
+			local executable = "plantuml-lsp" .. (vim.fn.has("win32") == 1 and ".exe" or "")
+			vim.lsp.config("plantuml_lsp", {
+				cmd = { plugin.dir .. "/" .. executable },
+				filetypes = { "plantuml" },
+				root_markers = { ".git" },
+				capabilities = require("cmp_nvim_lsp").default_capabilities(),
+			})
+			vim.lsp.enable("plantuml_lsp")
+		end,
+	},
+	{
 		"mason-org/mason-lspconfig.nvim",
 		dependencies = {
 			"mason-org/mason.nvim",
