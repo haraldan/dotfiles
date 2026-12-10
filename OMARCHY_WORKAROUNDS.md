@@ -133,6 +133,15 @@ etc/ against etc-overrides, hyprland.lua internals).
 - **Relies on:** the Quake console's special:qconsole workspace and its `omarchy-agent --pick`
   launch.
 
+### Update dialog shows the target version
+- **Where:** dot_local/lib/omarchy-overrides/executable_omarchy-update-confirm.
+- **What:** prints "Omarchy <old> → <new>" above the stock confirmation box, then runs the stock
+  omarchy-update-confirm.
+- **Relies on:** omarchy-update calling omarchy-update-confirm by name (not through
+  $OMARCHY_PATH/bin), and omarchy-update-available printing checkupdates' "<pkg> <old> -> <new>"
+  line for omarchy or omarchy-dev.
+- **Check:** whether the stock dialog shows the version itself; if so, delete the override.
+
 ### Focused-window screenshot (Alt+Print)
 - **Where:** dot_local/bin/executable_screenshot-window, bound in dot_config/hypr/bindings.lua.
 - **Relies on:** the screenshot dir variables (OMASNAP_SCREENSHOT_DIR, OMARCHY_SCREENSHOT_DIR).

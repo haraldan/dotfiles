@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+# omarchy-update-confirm override: show which Omarchy version the update moves
+# to above the stock confirmation box, which only links to the latest release.
+# Found ahead of Omarchy's copy through PATH, which hypr/hyprland.lua sets up.
+
+real="${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-update-confirm"
+
+# omarchy-update-available prints "<pkg> <old> -> <new>" for the omarchy (or
+# omarchy-dev) package. Before the first update it lists every pending package,
+# so pick the Omarchy line out of it.
+line=$(timeout 15 omarchy-update-available 2>/dev/null |
+    awk '($1 == "omarchy" || $1 == "omarchy-dev") && $3 == "->" { print; exit }')
+
+if [[ -n $line ]]; then
+    read -r _ old _ new <<<"$line"
+    # Drop the pkgrel (-1) unless only the pkgrel changes.
+    if [[ ${old%-*} != "${new%-*}" ]]; then
+        old=${old%-*} new=${new%-*}
+    fi
+    gum style --bold --padding "0 2" "Omarchy $old → $new"
+    echo
+fi
+
+exec "$real" "$@"
