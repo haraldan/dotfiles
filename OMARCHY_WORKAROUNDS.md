@@ -24,7 +24,8 @@ Adding an addition: list what it relies on, concretely enough to diff against a 
 - **Where:** dot_local/share/applications/mpv-player.desktop, dot_config/mimeapps.list.
 - **Why:** default/omarchy/launcher.hides hides the mpv id from the app launcher, even for a
   user's own mpv.desktop.
-- **Issue:** omacom/omarchy#11628.
+- **Issue:** omacom/omarchy#11628. Fix PR: omacom/omarchy#21303 (keeps a user's own
+  launcher visible when it replaces a hidden packaged one).
 - **Drop when:** user desktop entries are no longer hidden, or mpv leaves launcher.hides.
   Rename back to mpv.desktop and update mimeapps.list.
 
@@ -46,7 +47,8 @@ Adding an addition: list what it relies on, concretely enough to diff against a 
 ## Watching only (no workaround in the repo)
 
 ### Titlebar minimize button does nothing with the dock off
-- **Issue:** omacom/omarchy#22044.
+- **Issue:** omacom/omarchy#22044. Fix PR: omacom/omarchy#22047 (hides the button when the
+  dock is off).
 - **Check:** whether the button is gone from floating-window titlebars.
 
 ### omarchy-shell segfaults when monitors are removed
