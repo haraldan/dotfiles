@@ -1,4 +1,8 @@
 {{- if eq .chezmoi.os "windows" -}}
+# Runs again when this list of scripts changes, so new scripts get a shortcut:
+{{ range glob (joinPath .chezmoi.sourceDir "dot_autohotkey/*.ahk*") -}}
+# {{ base . }}
+{{ end -}}
 $ahkDir = Join-Path "{{ .chezmoi.homeDir }}" ".autohotkey"
 $startupDir = [System.Environment]::GetFolderPath("Startup")
 $shell = New-Object -ComObject WScript.Shell

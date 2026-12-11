@@ -68,8 +68,6 @@ Install-App 'chezmoi'      'twpayne.chezmoi'
 Install-App 'fzf'          'junegunn.fzf'
 Install-App 'Yazi'         'sxyazi.yazi'
 Install-App 'lazygit'      'JesseDuffield.lazygit'
-# Twinkle Tray has no machine-scope installer
-Install-App 'Twinkle Tray' 'xanderfrangos.twinkletray'
 
 # Yazi optional dependencies (recommended)
 Install-App 'FFmpeg'       'Gyan.FFmpeg'
