@@ -37,13 +37,6 @@ Adding an addition: list what it relies on, concretely enough to diff against a 
 - **Issue:** omacom/omarchy#12494.
 - **Drop when:** the stock widget stays visible with no adapter and can turn it back on.
 
-### ddcutil wrapper for brightness behind a DP MST dock
-- **Where:** dot_local/bin/executable_ddcutil.
-- **Why:** ddcutil finds no monitors on i915's DPMST I2C buses, so Omarchy's brightness keys
-  and panels can't reach the docked monitors.
-- **Issue:** omacom/omarchy#14005.
-- **Drop when:** brightness works on the docked monitors with /usr/bin/ddcutil alone.
-
 ## Watching only (no workaround in the repo)
 
 ### Titlebar minimize button does nothing with the dock off
@@ -183,3 +176,6 @@ involved changes.
   Drop when Easy Effects registers with a tray host that appears later.
 - **KEF LSX II LT stops working after idle:** dot_config/wireplumber/wireplumber.conf.d/kef-lsx-no-suspend.conf.
   Speaker firmware; not expected to go.
+- **Monitor brightness wrong or unreachable:** dot_local/bin/executable_ddcutil. Corrects the
+  brightness the CVT 2590WG5 misreports (monitor firmware), and reaches monitors behind the
+  DP MST dock. Compensates for my hardware; not expected to go.

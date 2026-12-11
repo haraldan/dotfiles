@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# ddcutil wrapper: adds DDC/CI brightness for monitors behind a DP MST dock.
+# ddcutil wrapper: adds DDC/CI brightness for monitors behind a DP MST dock,
+# and corrects the brightness a CVT 2590WG5 reports on any bus.
 #
 # ddcutil (3.0.2) reports "No monitor detected" on i915's DPMST I2C buses,
 # although raw DDC/CI over those buses works. Omarchy's brightness scripts
@@ -11,6 +12,7 @@ set -uo pipefail
 #   ddcutil ... detect --brief          adds DPMST buses matched to their DRM connector
 #   ddcutil --bus N ... getvcp <code>   raw DDC/CI read when bus N is a DPMST bus
 #   ddcutil --bus N ... setvcp <code> V raw DDC/CI write when bus N is a DPMST bus
+#   ddcutil --bus N ... getvcp|setvcp 10 brightness corrected for a 2590WG5 on any other bus
 #
 # Everything else goes straight to the real ddcutil.
 # Upstream issue: https://github.com/omacom/omarchy/issues/14005
@@ -211,6 +213,30 @@ if [[ ($command == getvcp || $command == setvcp) ]] && is_mst_bus "$bus" && [[ $
     [[ ${args[1]:-} =~ ^[0-9]+$ ]] || exit 1
     ddc_write "$bus" "$code" "${args[1]}" || exit 1
     if has_brightness_quirk "$bus" "$code" && file=$(last_file "$bus"); then
+        mkdir -p "${file%/*}" && echo "${args[1]}" >"$file"
+    fi
+    exit 0
+fi
+
+# 2590WG5 on a bus ddcutil handles itself: let it do the I/O, then correct the
+# value read, or remember the value written
+if [[ ($command == getvcp || $command == setvcp) && $bus =~ ^[0-9]+$ ]] && [[ ${args[0]:-} =~ ^(0x)?[0-9a-fA-F]{1,2}$ ]] &&
+    has_brightness_quirk "$bus" "$(( 16#${args[0]#0x} ))"; then
+    if [[ $command == getvcp ]]; then
+        out=$("$REAL" "$@" --brief) || { printf '%s\n' "$out"; exit 1; }
+        read -r _ _ type cur max <<<"$out"
+        [[ $type == C && $cur =~ ^[0-9]+$ && $max =~ ^[0-9]+$ ]] || { printf '%s\n' "$out"; exit 1; }
+        cur=$(brightness_actual "$bus" "$cur")
+        if (( brief )); then
+            printf 'VCP 10 C %d %d\n' "$cur" "$max"
+        else
+            printf 'VCP code 0x10: current value = %5d, max value = %5d\n' "$cur" "$max"
+        fi
+        exit 0
+    fi
+
+    "$REAL" "$@" || exit
+    if [[ ${args[1]:-} =~ ^[0-9]+$ ]] && file=$(last_file "$bus"); then
         mkdir -p "${file%/*}" && echo "${args[1]}" >"$file"
     fi
     exit 0
