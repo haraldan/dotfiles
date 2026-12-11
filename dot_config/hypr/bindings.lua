@@ -31,16 +31,33 @@ o.bind("switch:off:Lid Switch", nil, "omarchy-system-lid-open", { locked = true 
 
 -- Switch keyboard layout with Left Ctrl + Left Shift, pressed in either order.
 -- Done here rather than with xkb's grp:lctrl_lshift_toggle, which clashes with
--- shift:both_capslock over Left Shift. release fires on key-up, and only if no
--- other key was pressed in between, so Ctrl+Shift+<key> shortcuts in apps keep
--- the current layout. non_consuming passes the modifiers through to apps.
--- On release the released key's own modifier may still be in the mask, so
--- each key is bound both with and without it.
-local opts = { release = true, non_consuming = true }
-o.bind("CTRL + Shift_L", "Switch keyboard layout", "hyprctl switchxkblayout all next", opts)
-o.bind("SHIFT + Control_L", "Switch keyboard layout", "hyprctl switchxkblayout all next", opts)
-o.bind("CTRL + SHIFT + Shift_L", "Switch keyboard layout", "hyprctl switchxkblayout all next", opts)
-o.bind("CTRL + SHIFT + Control_L", "Switch keyboard layout", "hyprctl switchxkblayout all next", opts)
+-- shift:both_capslock over Left Shift. The layout switches once both keys are
+-- released, and only if no other key was pressed since the first of them went
+-- down, so Ctrl+Shift+<key> shortcuts in apps keep the current layout and the
+-- keys still reach apps. A key event hook rather than release binds: since
+-- Hyprland 0.57 a bind on Shift_L or Control_L always includes the key's own
+-- modifier, and release binds for the combination never fire.
+do
+  local LCTRL, LSHIFT = 37, 50 -- xkb keycodes
+  local down, other_key, both = {}, false, false
+
+  hl.on("input.keyboard.key", function(code, _, pressed)
+    pressed = pressed == 1 or pressed == true
+    if code == LCTRL or code == LSHIFT then
+      down[code] = pressed or nil
+      if pressed then
+        both = both or (down[LCTRL] and down[LSHIFT] and not other_key) or false
+      elseif not down[LCTRL] and not down[LSHIFT] then
+        if both and not other_key then
+          hl.exec_cmd("hyprctl switchxkblayout all next")
+        end
+        both, other_key = false, false
+      end
+    elseif pressed and (down[LCTRL] or down[LSHIFT]) then
+      other_key = true
+    end
+  end)
+end
 
 -- Disable middle click
 hl.bind("mouse:274", function() end, { description = "Disable middle click" })

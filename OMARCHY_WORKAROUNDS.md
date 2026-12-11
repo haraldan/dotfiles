@@ -176,6 +176,10 @@ involved changes.
   Drop when Easy Effects registers with a tray host that appears later.
 - **KEF LSX II LT stops working after idle:** dot_config/wireplumber/wireplumber.conf.d/kef-lsx-no-suspend.conf.
   Speaker firmware; not expected to go.
+- **Ctrl+Shift layout switch through a key event hook:** dot_config/hypr/bindings.lua. Since
+  Hyprland 0.57, binds on Shift_L/Control_L always include the key's own modifier and release
+  binds for the combination never fire. Drop when release binds on CTRL + Shift_L and
+  SHIFT + Control_L fire again (test with a temporary bind that only logs).
 - **Monitor brightness wrong or unreachable:** dot_local/bin/executable_ddcutil. Corrects the
   brightness the CVT 2590WG5 misreports (monitor firmware), and reaches monitors behind the
   DP MST dock. Compensates for my hardware; not expected to go.
