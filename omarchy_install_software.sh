@@ -36,6 +36,9 @@ omarchy-pkg-add ttf-cascadia-mono-nerd
 
 # Desktop apps (chezmoi's EasyEffects drop-in delays its autostart until the tray is up)
 omarchy-pkg-add dolphin dolphin-plugins okular gwenview easyeffects
+# KDE's Open/Save dialog for apps that ask xdg-desktop-portal (Brave, Firefox, Flatpaks) instead of
+# Folio's, whose sidebar only reaches the home folder; chezmoi's hyprland-portals.conf selects it
+omarchy-pkg-add xdg-desktop-portal-kde
 # mpv plays video and audio (chezmoi's mpv-player.desktop and mimeapps.list); Omarchy only
 # pulls it in as its video-wallpaper engine, and hides the "mpv" launcher id from its menu
 omarchy-pkg-add mpv
