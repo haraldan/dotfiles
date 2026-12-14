@@ -1,5 +1,5 @@
 CompileFlags:
-  Remove: ["--xtensa*"]
+  Remove: ["--xtensa*", "-mtext-section-literals"]
   Add: [
     # Wait/control intrinsics
     "-DXT_WAITI(x)=((void)0)",
