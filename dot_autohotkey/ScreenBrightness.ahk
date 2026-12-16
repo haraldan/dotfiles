@@ -1,5 +1,6 @@
 #Requires AutoHotkey v2.0+
 #SingleInstance Off
+#NoTrayIcon                       ; shown later by ShowTrayIcon()
 Persistent
 
 ; Screen brightness from the tray: scroll on the icon to move every screen by the
@@ -13,6 +14,7 @@ CONFIG_FILE := A_ScriptDir "\ScreenBrightness.ini"
 STATE_FILE := EnvGet("LOCALAPPDATA") "\ScreenBrightness\state.ini"
 AHK_NOTIFYICON := 0x404           ; ID AutoHotkey gives its tray icon
 IDLE_REREAD_MS := 15000           ; re-read levels on first use after this long
+TRAY_DELAY_MS := 5000             ; show the tray icon this long after start, see ShowTrayIcon()
 
 Config := {}
 ConfigStamp := ""
@@ -47,6 +49,7 @@ OnMessage(0x218, OnPowerBroadcast)    ; WM_POWERBROADCAST
 OnMessage(0x6, OnActivate)            ; WM_ACTIVATE
 OnMessage(0x201, OnPopupMouseDown)    ; WM_LBUTTONDOWN
 OnMessage(0x20A, OnPopupWheel)        ; WM_MOUSEWHEEL
+SetTimer(ShowTrayIcon, -TRAY_DELAY_MS)
 
 ; Pass-through, so the hook never waits on a busy script
 ~WheelUp::OnWheel(1)
@@ -59,6 +62,12 @@ CloseOtherInstances() {
     for hwnd in WinGetList(A_ScriptFullPath " ahk_class AutoHotkey")
         if hwnd != A_ScriptHwnd
             PostMessage(0x111, 65307, 0, , hwnd)   ; WM_COMMAND, ID_FILE_EXIT
+}
+
+; Windows puts the newest tray icon leftmost. Adding the icon only after the
+; other scripts have added theirs at login keeps this one on the left.
+ShowTrayIcon() {
+    A_IconHidden := false
 }
 
 SetupTray() {
