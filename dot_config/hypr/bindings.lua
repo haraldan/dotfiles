@@ -209,7 +209,7 @@ o.bind("SUPER + SHIFT + V", "Jellyfin", { launch = "jellyfin-desktop" })
 
 -- Web apps.
 o.bind("SUPER + SHIFT + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
-o.bind("SUPER + SHIFT + A", "Perplexity", { webapp = "https://www.perplexity.ai" })
+o.bind("SUPER + SHIFT + A", "Claude", { webapp = "https://claude.ai" })
 o.bind("SUPER + SHIFT + G", "Email", { webapp = "https://mail.google.com" })
 o.bind("SUPER + SHIFT + C", "Calendar", { webapp = "https://calendar.google.com/" })
 o.bind("SUPER + SHIFT + R", "GitHub", { webapp = "https://github.com/haraldan?tab=repositories" })
