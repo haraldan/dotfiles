@@ -68,6 +68,8 @@ Install-App 'chezmoi'      'twpayne.chezmoi'
 Install-App 'fzf'          'junegunn.fzf'
 Install-App 'Yazi'         'sxyazi.yazi'
 Install-App 'lazygit'      'JesseDuffield.lazygit'
+# Reads ~/.config/mpv via MPV_HOME (run_once_set-mpv-home.ps1.tmpl)
+Install-App 'mpv'          'shinchiro.mpv'
 
 # Yazi optional dependencies (recommended)
 Install-App 'FFmpeg'       'Gyan.FFmpeg'
