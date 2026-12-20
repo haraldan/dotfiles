@@ -83,6 +83,7 @@ Windows
 # Windows only
 {{ if eq .chezmoi.os "linux" -}}
 .autohotkey
+.config/herdr/agent.ps1
 .config/herdr/open-tab.ps1
 .config/powershell
 .config/sioyek

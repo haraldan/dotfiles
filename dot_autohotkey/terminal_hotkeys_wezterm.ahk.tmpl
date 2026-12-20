@@ -16,6 +16,8 @@ Wezterm_run_with_SSH_HOST(host, cmd) {
 	WinActivate 'ahk_pid ' PID
 }
 
+; Win+Enter, as on Omarchy
+#Enter::
 ^<!h::
 {
 	Run "wezterm-gui.exe -e herdr", EnvGet("USERPROFILE"), , &PID
@@ -23,6 +25,11 @@ Wezterm_run_with_SSH_HOST(host, cmd) {
 	Sleep 200
 	WinActivate 'ahk_pid ' PID
 }
+
+; Win+A: Claude Code in a tab of the herdr "agent" workspace, as omarchy-agent does on
+; Omarchy (see ~/.config/herdr/agent.ps1). Replaces Windows' Quick Settings shortcut
+; (still reachable from the tray). conhost --headless keeps a console from flashing.
+#a::Run 'conhost.exe --headless pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "' EnvGet("USERPROFILE") '\.config\herdr\agent.ps1"'
 
 {{ if eq .configType "work" }}
 ^<!e::
