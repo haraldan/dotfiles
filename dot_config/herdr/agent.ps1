@@ -1,4 +1,4 @@
-# Win+A (terminal_hotkeys_wezterm.ahk): the Windows port of the omarchy-agent override
+# Win+A (4_terminal_hotkeys_wezterm.ahk): the Windows port of the omarchy-agent override
 # (dot_local/lib/omarchy-overrides/executable_omarchy-agent). Starts Claude Code in a new,
 # focused tab of the herdr "agent" workspace (created when missing), in the dotfiles repo.
 # Without a herdr window, WezTerm with herdr is opened first (starting the server if needed).

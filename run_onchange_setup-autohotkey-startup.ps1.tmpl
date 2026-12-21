@@ -1,15 +1,28 @@
 {{- if eq .chezmoi.os "windows" -}}
-# Runs again when this list of scripts changes, so new scripts get a shortcut:
-{{ range glob (joinPath .chezmoi.sourceDir "dot_autohotkey/*.ahk*") -}}
-# {{ base . }}
-{{ end -}}
-$ahkDir = Join-Path "{{ .chezmoi.homeDir }}" ".autohotkey"
+# Runs again when this list of scripts changes, so new scripts get a shortcut.
+# Explorer starts the shortcuts one by one in name order, and Windows puts the
+# newest tray icon leftmost, so the number prefixes set the tray order
+# (5_ScreenBrightness ends up on the left).
+$scripts = @(
+{{- range glob (joinPath .chezmoi.sourceDir "dot_autohotkey/*.ahk*") }}
+    "{{ base . | trimSuffix ".tmpl" }}"
+{{- end }}
+)
+$ahkDir = [System.IO.Path]::GetFullPath((Join-Path "{{ .chezmoi.homeDir }}" ".autohotkey"))
 $startupDir = [System.Environment]::GetFolderPath("Startup")
 $shell = New-Object -ComObject WScript.Shell
 
-foreach ($file in Get-ChildItem -Path $ahkDir -Filter "*.ahk") {
-    $shortcut = $shell.CreateShortcut((Join-Path $startupDir ($file.BaseName + ".lnk")))
-    $shortcut.TargetPath = $file.FullName
+# Drop shortcuts to scripts that were renamed or removed
+foreach ($lnk in Get-ChildItem -Path $startupDir -Filter "*.lnk") {
+    $target = $shell.CreateShortcut($lnk.FullName).TargetPath
+    if ((Split-Path $target -Parent) -eq $ahkDir -and (Split-Path $target -Leaf) -notin $scripts) {
+        Remove-Item $lnk.FullName
+    }
+}
+
+foreach ($name in $scripts) {
+    $shortcut = $shell.CreateShortcut((Join-Path $startupDir ([System.IO.Path]::GetFileNameWithoutExtension($name) + ".lnk")))
+    $shortcut.TargetPath = Join-Path $ahkDir $name
     $shortcut.Save()
 }
 {{- end -}}
