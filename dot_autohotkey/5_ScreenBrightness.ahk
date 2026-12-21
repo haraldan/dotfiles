@@ -38,6 +38,10 @@ if A_Args.Length && A_Args[1] = "--list" {
     ExitApp()
 }
 
+; The wheel hotkeys fire on every notch anywhere, so fast scrolling would trip
+; the "N hotkeys received" warning; they only pass through, so turn it off
+A_HotkeyInterval := 0
+
 CloseOtherInstances()
 SetupTray()
 CheckConfig()
