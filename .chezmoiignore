@@ -85,6 +85,7 @@ Windows
 .autohotkey
 .config/herdr/agent.ps1
 .config/herdr/open-tab.ps1
+.config/mpv/mpv-open.ahk
 .config/powershell
 .config/sioyek
 config.xlaunch

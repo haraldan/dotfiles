@@ -1,0 +1,12 @@
+{{- if and (eq .chezmoi.os "windows") (ne .configType "work") -}}
+# Open files from Explorer through mpv-open.ahk, which reuses a running mpv.
+# These per-user keys override the ones mpv's installer writes to HKLM.
+$launcher = Join-Path "{{ .chezmoi.homeDir }}" ".config\mpv\mpv-open.ahk"
+$command = "`"$env:ProgramFiles\AutoHotkey\v2\AutoHotkey64.exe`" `"$launcher`" `"%1`""
+
+foreach ($id in 'mpv.file', 'Applications\mpv.exe') {
+    $key = "HKCU:\Software\Classes\$id\shell\open\command"
+    New-Item -Path $key -Force | Out-Null
+    Set-Item -Path $key -Value $command
+}
+{{- end -}}
