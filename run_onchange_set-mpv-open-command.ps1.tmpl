@@ -1,12 +1,36 @@
 {{- if and (eq .chezmoi.os "windows") (ne .configType "work") -}}
-# Open files from Explorer through mpv-open.ahk, which reuses a running mpv.
-# These per-user keys override the ones mpv's installer writes to HKLM.
-$launcher = Join-Path "{{ .chezmoi.homeDir }}" ".config\mpv\mpv-open.ahk"
-$command = "`"$env:ProgramFiles\AutoHotkey\v2\AutoHotkey64.exe`" `"$launcher`" `"%1`""
+# Compile mpv-open.ahk, which reuses a running mpv, and open files from Explorer
+# through it. An exe rather than the script, so that Windows shows mpv's name and
+# icon for it instead of AutoHotkey's.
+# Runs again when the script changes: {{ include "dot_config/mpv/mpv-open.ahk" | sha256sum }}
+$ErrorActionPreference = 'Stop'
 
+$mpvDir = Join-Path "{{ .chezmoi.homeDir }}" ".config\mpv"
+$exe = Join-Path $mpvDir "mpv-open.exe"
+
+$compiler = "$env:ProgramFiles\AutoHotkey\Compiler\Ahk2Exe.exe"
+if (-not (Test-Path $compiler)) { throw "Ahk2Exe not found. Run windows_install_software.ps1 first." }
+
+# Built under another name first, so a failed build leaves the working exe alone
+$newExe = Join-Path $mpvDir "mpv-open.new.exe"
+if (Test-Path $newExe) { Remove-Item $newExe }
+$build = Start-Process $compiler -Wait -PassThru -ArgumentList @(
+    '/in', "`"$mpvDir\mpv-open.ahk`""
+    '/out', "`"$newExe`""
+    '/icon', "`"$env:ProgramFiles\MPV Player\installer\mpv-icon.ico`""
+    '/base', "`"$env:ProgramFiles\AutoHotkey\v2\AutoHotkey64.exe`""
+    '/silent', 'verbose'
+)
+if ($build.ExitCode -ne 0 -or -not (Test-Path $newExe)) { throw "Ahk2Exe failed with exit code $($build.ExitCode)" }
+Move-Item $newExe $exe -Force
+
+# These per-user keys override the ones mpv's installer writes to HKLM
 foreach ($id in 'mpv.file', 'Applications\mpv.exe') {
     $key = "HKCU:\Software\Classes\$id\shell\open\command"
     New-Item -Path $key -Force | Out-Null
-    Set-Item -Path $key -Value $command
+    Set-Item -Path $key -Value "`"$exe`" `"%1`""
 }
+
+# Have Explorer reload its icons
+ie4uinit.exe -show
 {{- end -}}

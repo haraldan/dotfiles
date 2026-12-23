@@ -79,6 +79,35 @@ Install-App 'fd'           'sharkdp.fd'
 Install-App 'RipGrep'      'BurntSushi.ripgrep.MSVC'
 Install-App 'ImageMagick'  'ImageMagick.ImageMagick'
 
+# Ahk2Exe, AutoHotkey's compiler, builds mpv-open.exe (run_onchange_set-mpv-open-command.ps1.tmpl).
+# Not on winget; AutoHotkey ships a script that downloads it.
+$ahkDir = "$env:ProgramFiles\AutoHotkey"
+$ahk2exe = "$ahkDir\Compiler\Ahk2Exe.exe"
+if (Test-Path $ahk2exe) {
+    Write-Host "[installed]     Ahk2Exe" -ForegroundColor DarkGray
+}
+elseif ($DryRun) {
+    Write-Host "[would install] Ahk2Exe  ->  install-ahk2exe.ahk /Y" -ForegroundColor Yellow
+}
+elseif (-not (Test-Path "$ahkDir\UX\install-ahk2exe.ahk")) {
+    Write-Warning "AutoHotkey not found in $ahkDir - skipped Ahk2Exe."
+}
+else {
+    Write-Host "[installing]    Ahk2Exe" -ForegroundColor Cyan
+    Start-Process "$ahkDir\UX\AutoHotkeyUX.exe" -ArgumentList "`"$ahkDir\UX\install-ahk2exe.ahk`" /Y" -Wait
+    if (-not (Test-Path $ahk2exe)) {
+        Write-Warning "Ahk2Exe was not installed."
+    }
+    else {
+        # The script opens Ahk2Exe when it's done
+        for ($i = 0; $i -lt 20; $i++) {
+            $gui = Get-Process Ahk2Exe -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $ahk2exe }
+            if ($gui) { $gui | Stop-Process; break }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
+
 # Refresh PATH so the freshly installed pwsh is found by the PSFzf call below
 $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 

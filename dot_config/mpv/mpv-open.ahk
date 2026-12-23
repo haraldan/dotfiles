@@ -7,6 +7,11 @@
 ; The Windows counterpart of ~/.local/bin/mpv-open. Shares its pipe with
 ; stashplay.ps1 (stash-plugins repo), so both reuse the same window.
 ; AutoHotkey because PowerShell takes over half a second to start.
+;
+; Compiled to mpv-open.exe by run_onchange_set-mpv-open-command.ps1.tmpl.
+; Windows shows the description as the app's name.
+;@Ahk2Exe-SetDescription MPV Player
+;@Ahk2Exe-SetName mpv-open
 
 MpvExe := "C:\Program Files\MPV Player\mpv.exe"
 MpvPipe := "\\.\pipe\mpv-stashplay"
