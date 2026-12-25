@@ -2,7 +2,8 @@
 
 # After an Omarchy update, open the default agent (omarchy agent prompt) to
 # check and fix drift between the new Omarchy and my dotfiles: config, shell
-# plugins, command overrides, scripts and system files.
+# plugins, command overrides, scripts and system files. It also reports new or
+# changed default behaviour, such as background services, that I may not want.
 #
 # There is no pre-update hook, so every run saves the Omarchy sources it finds
 # (zstd-compressed, ~2 MB) as the baseline for the next update. When the
@@ -62,7 +63,7 @@ mkdir -p -- "$previous_dir"
 tar -C "$previous_dir" --zstd -xf "$state/previous.tar.zst"
 
 prompt=$(cat <<EOF
-Omarchy was just updated from $previous to $current. Check my dotfiles (config, custom shell plugins, command overrides, scripts and system files) for update drift, and fix it.
+Omarchy was just updated from $previous to $current. Check my dotfiles (config, custom shell plugins, command overrides, scripts and system files) for update drift, and fix it. Also tell me what the update makes Omarchy do differently by default, so I can turn off what I don't want.
 
 Work in two phases. First investigate everything below and give me a list of the changes you think are needed, grouped by task, each with what changed upstream, what you would change, and in which file. Then stop and wait: implement only the changes I approve.
 
@@ -103,7 +104,13 @@ Tasks:
    - for the "Watching only" entries, report what the entry asks for
    - when one can go, propose removing the workaround and its entry. If this update adds a new workaround or changes one, propose updating the file.
    - for the "My own additions" entries: diff what each lists under "Relies on" (previous vs new) and do what its "Check" asks. When an addition drifted, propose the fix to the addition, and update its entry if what it relies on changed. These entries list only what tasks 2, 5 and 7 don't cover; don't report a finding again here that one of those tasks already reported.
-9. After changing plugins or shell config, run chezmoi apply, check that chezmoi diff --recursive ~/.config/omarchy is empty (without --recursive a directory argument compares only the directory itself), then run omarchy restart shell and check journalctl --user for QML errors from my plugins. A plugin change only counts as done once the restarted shell runs it.
+9. New default behaviour: find what this update makes Omarchy do that it didn't do before, even when it touches none of my files. Example of what to catch: omarchy-browser-prewarm.service, which kept a hidden browser running from login.
+   - The snapshot leaves out files the packages install outside $omarchy_path. Unpack the previous and new omarchy and omarchy-settings packages from /var/cache/pacman/pkg/ into a temporary folder and diff those too: etc/, usr/lib/ (systemd units, presets, drop-ins, sleep hooks, udev rules) and usr/share outside omarchy. If the previous packages are gone, say so and compare the snapshot only.
+   - Look for: new or newly enabled services, timers and autostart entries (default/hypr/autostart.lua, systemd user and system units, presets, XDG autostart); new background processes, tray icons, bar widgets, notifications or prompts; packages the update installed or removed (/var/log/pacman.log); new sudoers, polkit, udev, NetworkManager, sysctl and memory or power settings; network access that is new; and changed defaults in the shell, Hyprland config, idle, lock, suspend and update commands.
+   - Check what is actually in effect on this machine (systemctl, running processes, the hardware a migration tests for). Leave out changes for other hardware, pure bug fixes, and anything another task already reported.
+   - For each finding give: what it does and what I would notice, its cost (memory, battery, network, privileges), how to turn it off in a way that survives updates (a setting or toggle first, then masking a unit or an override in my dotfiles), and whether you recommend keeping it. Put the ones I am most likely to notice or dislike first. If there are none, say so.
+   - When I turn one off, do it in the chezmoi repo as well as live, and add an entry under "Omarchy defaults or behaviour" in OMARCHY_WORKAROUNDS.md.
+10. After changing plugins or shell config, run chezmoi apply, check that chezmoi diff --recursive ~/.config/omarchy is empty (without --recursive a directory argument compares only the directory itself), then run omarchy restart shell and check journalctl --user for QML errors from my plugins. A plugin change only counts as done once the restarted shell runs it.
 
 Rules:
 - Never commit or push. Leave all changes uncommitted.

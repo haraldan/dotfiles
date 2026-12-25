@@ -16,7 +16,8 @@ Adding an addition: list what it relies on, concretely enough to diff against a 
 - **Where:** dot_config/omarchy/plugins/daniel.lock (clone of omarchy.lock, one-line diff),
   set as the lock in dot_config/omarchy/private_shell.json.tmpl.
 - **Why:** the lock screen's blank delay is hardcoded (idleMs in shell/plugins/lock/Service.qml).
-- **Issue:** omacom/omarchy#15759 (setting request).
+- **Issue:** omacom/omarchy#15759 (setting request). Fix PRs: omacom/omarchy#15763,
+  omacom/omarchy#16993 (configurable blank delay).
 - **Drop when:** shell.json has a setting for the delay. Set it to 15 s, switch back to
   omarchy.lock and delete the clone.
 
@@ -34,7 +35,7 @@ Adding an addition: list what it relies on, concretely enough to diff against a 
   only via .chezmoiignore).
 - **Why:** on ThinkPads, turning Bluetooth off rfkill-blocks it, BlueZ drops the adapter and
   the stock widget hides itself, leaving no way to turn it back on from the bar.
-- **Issue:** omacom/omarchy#12494.
+- **Issue:** omacom/omarchy#12494. Fix PR: omacom/omarchy#12585.
 - **Drop when:** the stock widget stays visible with no adapter and can turn it back on.
 
 ## Watching only (no workaround in the repo)
@@ -78,6 +79,13 @@ Adding an addition: list what it relies on, concretely enough to diff against a 
   should list it while it plays.
 - **Drop when:** the shell gets an idle suspend setting for battery. Until then, check that
   omarchy-shell idle status still reports stayAwake and appInhibitors.
+
+### No hidden browser kept running
+- **Where:** dot_config/systemd/user/symlink_omarchy-browser-prewarm.service (masks the unit).
+- **Why:** Omarchy starts the default browser without a window at login so it opens faster. It
+  stays in memory all session (about 380 MB by Omarchy's own figure) and puts Brave in the tray.
+- **Drop when:** Omarchy stops prewarming the browser, or has a setting for it. Until then, check
+  that the unit is still named omarchy-browser-prewarm.service (default/systemd/user/).
 
 ### Limine shows its boot menu
 - **Where:** boot/limine.conf, applied by omarchy_install_software.sh.
