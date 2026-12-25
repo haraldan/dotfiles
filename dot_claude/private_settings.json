@@ -13,5 +13,7 @@
     }
   },
   "theme": "dark",
-  "preferredNotifChannel": "notifications_disabled"
+  "preferredNotifChannel": "notifications_disabled",
+  "autoMemoryEnabled": false,
+  "autoDreamEnabled": false
 }
