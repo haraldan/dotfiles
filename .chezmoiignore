@@ -1,6 +1,7 @@
 # Repo files, never deployed
 boot
 etc
+JELLYFIN_DESKTOP.md
 OMARCHY_WORKAROUNDS.md
 omarchy_install_software.sh
 ubuntu_install_software.sh
