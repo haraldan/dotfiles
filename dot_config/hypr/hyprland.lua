@@ -64,6 +64,9 @@ o.window("^(org.kde.gwenview)$", { opacity = "1 1" })
 -- floating-window list (Omaview took over as the player there).
 o.window("^(mpv)$", { tag = "+floating-window" })
 
+-- Jellyfin Desktop opens full width (as Super+F), however it is started.
+o.window("^(org.jellyfin.JellyfinDesktop)$", { maximize = true })
+
 -- Don't let AnyDesk grab Super & co; keep Hyprland bindings working while it's focused.
 o.window("^(anydesk)$", { no_shortcuts_inhibit = true })
 

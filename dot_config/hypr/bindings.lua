@@ -205,7 +205,8 @@ o.bind("SUPER + E", "File manager", { launch = "dolphin --new-window" })
 o.bind("SUPER + SHIFT + E", "Yazi", { tui = "yazi" })
 
 o.bind("SUPER + A", "Agent", "omarchy-agent --pick")
-o.bind("SUPER + SHIFT + V", "Jellyfin", { launch = "jellyfin-desktop" })
+-- Through its launcher entry, which starts it windowed.
+o.bind("SUPER + SHIFT + V", "Jellyfin", { launch = "org.jellyfin.JellyfinDesktop.desktop" })
 
 -- Web apps.
 o.bind("SUPER + SHIFT + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
