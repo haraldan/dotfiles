@@ -1,8 +1,8 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "bash ~/.claude/statusline.sh",
-    "refreshInterval": 1
+    "command": "jq -jf ~/.claude/statusline.jq",
+    "refreshInterval": 15
   },
   "enabledPlugins": {
     "lua-lsp@claude-plugins-official": true
