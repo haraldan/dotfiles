@@ -3,6 +3,11 @@
 	name = Daniel Sinev
 [core]
 	editor = {{ if eq .chezmoi.os "windows" }}"notepad++.exe" -multiInst -notabbar -nosession -noPlugin{{ else }}nvim{{ end }}
+{{ if eq .chezmoi.os "windows" -}}
+[safe]
+	# NAS shares (files there are owned by a NAS account, not this Windows user)
+	directory = %(prefix)///192.168.178.11/*
+{{ end -}}
 {{ if ne .chezmoi.os "windows" -}}
 [credential]
 	helper = store --file ~/.git-credentials
